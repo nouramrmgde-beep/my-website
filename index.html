@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اختبار عمليات التصنيع</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
+  
+  :root {
+    --black: #0a0a0a;
+    --black-2: #141414;
+    --black-3: #0e0909;
+    --maroon: #361019;
+    --maroon-light: #3a0611;
+    --maroon-dark: #2c0710;
+    --gold: #d4af37;
+    --text: #f0f0f0;
+    --text-dim: #a0a0a0;
+    --success: #2ecc71;
+    --danger: #e74c3c;
+  }
+  
+  body {
+    background: var(--black);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+  
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: 
+      radial-gradient(circle at 20% 30%, rgba(128,0,32,0.15) 0%, transparent 50%),
+      radial-gradient(circle at 80% 70%, rgba(128,0,32,0.1) 0%, transparent 50%);
+    animation: bgPulse 8s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+  
+  @keyframes bgPulse {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+  }
+  
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px;
+    position: relative;
+    z-index: 1;
+  }
+  
+  header {
+    text-align: center;
+    padding: 40px 20px;
+    border-bottom: 2px solid var(--maroon);
+    margin-bottom: 30px;
+    animation: fadeDown 1s ease;
+  }
+  
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  header h1 {
+    font-size: 2.5rem;
+    background: linear-gradient(135deg, var(--maroon-light), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+  }
+  
+  header p {
+    color: var(--text-dim);
+    font-size: 1.1rem;
+  }
+  
+  .logo-badge {
+    display: inline-block;
+    padding: 6px 16px;
+    background: var(--maroon);
+    border-radius: 20px;
+    font-size: 0.85rem;
+    margin-top: 12px;
+    color: var(--gold);
+    font-weight: bold;
+    letter-spacing: 2px;
+    animation: glow 1s ease-in-out infinite alternate;
+  }
+  
+  @keyframes glow {
+    from { box-shadow: 0 0 5px var(--maroon); }
+    to { box-shadow: 0 0 20px var(--maroon-light); }
+  }
+  
+  .sections-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 25px;
+    margin-bottom: 40px;
+  }
+  
+  .section-card {
+    background: linear-gradient(135deg, var(--black-2), var(--black-3));
+    border: 2px solid var(--maroon-dark);
+    border-radius: 16px;
+    padding: 30px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 1s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .section-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(128,0,32,0.2), transparent);
+    transition: left 1s ease;
+  }
+  
+  .section-card:hover::before {
+    left: 100%;
+  }
+  
+  .section-card:hover {
+    transform: translateY(-8px);
+    border-color: var(--maroon-light);
+    box-shadow: 0 15px 40px rgba(128,0,32,0.4);
+  }
+  
+  .section-icon {
+    font-size: 3rem;
+    margin-bottom: 15px;
+    display: block;
+  }
+  
+  .section-card h3 {
+    font-size: 1.6rem;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+  
+  .section-card p {
+    color: var(--text-dim);
+    margin-bottom: 15px;
+    font-size: 0.95rem;
+  }
+  
+  .section-stats {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid var(--maroon-dark);
+  }
+  
+  .stat-item {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+  }
+  
+  .stat-item strong {
+    display: block;
+    color: var(--text);
+    font-size: 1.1rem;
+    margin-bottom: 3px;
+  }
+  
+  .quiz-screen {
+    display: none;
+    animation: fadeIn 1s ease;
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  
+  .quiz-screen.active {
+    display: block;
+  }
+  
+  .quiz-header {
+    background: var(--black-2);
+    border: 1px solid var(--maroon-dark);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+  
+  .quiz-title {
+    font-size: 1.4rem;
+    color: var(--gold);
+  }
+  
+  .progress-container {
+    flex: 1;
+    min-width: 200px;
+    margin: 0 15px;
+  }
+  
+  .progress-bar {
+    width: 100%;
+    height: 10px;
+    background: var(--black-3);
+    border-radius: 5px;
+    overflow: hidden;
+    border: 1px solid var(--maroon-dark);
+  }
+  
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--maroon), var(--gold));
+    width: 0%;
+    transition: width 1s ease;
+  }
+  
+  .progress-text {
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    margin-top: 5px;
+  }
+  
+  .btn {
+    padding: 10px 22px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: bold;
+    transition: all 1s ease;
+    font-family: inherit;
+  }
+  
+  .btn-exit {
+    background: transparent;
+    color: var(--danger);
+    border: 2px solid var(--danger);
+  }
+  
+  .btn-exit:hover {
+    background: var(--danger);
+    color: white;
+  }
+  
+  .btn-primary {
+    background: linear-gradient(135deg, var(--maroon), var(--maroon-light));
+    color: white;
+    padding: 14px 30px;
+    font-size: 1.1rem;
+  }
+  
+  .btn-primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(128,0,32,0.5);
+  }
+  
+  .btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  
+  .question-card {
+    background: var(--black-2);
+    border: 2px solid var(--maroon-dark);
+    border-radius: 16px;
+    padding: 30px;
+    margin-bottom: 20px;
+    animation: slideIn 1s ease;
+  }
+  
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(30px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  
+  .question-number {
+    color: var(--maroon-light);
+    font-size: 0.9rem;
+    margin-bottom: 10px;
+    font-weight: bold;
+  }
+  
+  .question-text {
+    font-size: 1.25rem;
+    line-height: 1.8;
+    margin-bottom: 25px;
+    color: var(--text);
+  }
+  
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .option {
+    background: var(--black-3);
+    border: 2px solid var(--maroon-dark);
+    border-radius: 10px;
+    padding: 15px 20px;
+    cursor: pointer;
+    transition: all 1s ease;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  
+  .option:hover {
+    border-color: var(--maroon-light);
+    background: rgba(128,0,32,0.15);
+    transform: translateX(-5px);
+  }
+  
+  .option.selected {
+    border-color: var(--gold);
+    background: rgba(212,175,55,0.1);
+  }
+  
+  .option.correct {
+    border-color: var(--success);
+    background: rgba(46,204,113,0.15);
+  }
+  
+  .option.wrong {
+    border-color: var(--danger);
+    background: rgba(231,76,60,0.15);
+  }
+  
+  .option-letter {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--maroon-dark);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+  
+  .option.selected .option-letter {
+    background: var(--gold);
+    color: var(--black);
+  }
+  
+  .nav-buttons {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+  
+  .btn-nav {
+    background: var(--black-3);
+    color: var(--text);
+    border: 2px solid var(--maroon-dark);
+    padding: 12px 25px;
+    flex: 1;
+    min-width: 120px;
+  }
+  
+  .btn-nav:hover:not(:disabled) {
+    border-color: var(--maroon-light);
+    background: var(--maroon-dark);
+  }
+  
+  .btn-nav:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+  
+  .results-screen {
+    display: none;
+    animation: fadeIn 1s ease;
+  }
+  
+  .results-screen.active {
+    display: block;
+  }
+  
+  .results-card {
+    background: linear-gradient(135deg, var(--black-2), var(--black-3));
+    border: 2px solid var(--maroon);
+    border-radius: 20px;
+    padding: 40px;
+    text-align: center;
+    margin-bottom: 25px;
+  }
+  
+  .score-circle {
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    margin: 0 auto 25px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: conic-gradient(var(--gold) var(--score-percent, 0%), var(--black-3) 0%);
+    position: relative;
+    animation: scoreReveal 1s ease;
+  }
+  
+  @keyframes scoreReveal {
+    from { transform: scale(0.5); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  
+  .score-circle::before {
+    content: '';
+    position: absolute;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: var(--black-2);
+  }
+  
+  .score-value {
+    position: relative;
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: var(--gold);
+    z-index: 1;
+  }
+  
+  .score-label {
+    position: relative;
+    font-size: 0.9rem;
+    color: var(--text-dim);
+    z-index: 1;
+  }
+  
+  .results-title {
+    font-size: 2rem;
+    color: var(--gold);
+    margin-bottom: 15px;
+  }
+  
+  .results-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+    margin-top: 25px;
+  }
+  
+  .detail-box {
+    background: var(--black-3);
+    padding: 15px;
+    border-radius: 10px;
+    border: 1px solid var(--maroon-dark);
+  }
+  
+  .detail-box strong {
+    display: block;
+    color: var(--gold);
+    font-size: 1.5rem;
+    margin-bottom: 5px;
+  }
+  
+  .detail-box span {
+    color: var(--text-dim);
+    font-size: 0.9rem;
+  }
+  
+  .summary-card {
+    background: var(--black-2);
+    border: 1px solid var(--maroon-dark);
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 20px;
+  }
+  
+  .summary-card h3 {
+    color: var(--gold);
+    margin-bottom: 15px;
+    font-size: 1.3rem;
+  }
+  
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--black-3);
+  }
+  
+  .summary-row:last-child {
+    border-bottom: none;
+    font-weight: bold;
+    color: var(--gold);
+    font-size: 1.1rem;
+    padding-top: 15px;
+    border-top: 2px solid var(--maroon);
+    margin-top: 10px;
+  }
+  
+  .action-buttons {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 25px;
+  }
+  
+  .modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.85);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.5s ease;
+  }
+  
+  .modal.active {
+    display: flex;
+  }
+  
+  .modal-content {
+    background: var(--black-2);
+    border: 2px solid var(--maroon);
+    border-radius: 16px;
+    padding: 30px;
+    max-width: 400px;
+    text-align: center;
+    animation: slideIn 1s ease;
+  }
+  
+  .modal-content h3 {
+    color: var(--gold);
+    margin-bottom: 15px;
+    font-size: 1.4rem;
+  }
+  
+  .modal-content p {
+    color: var(--text-dim);
+    margin-bottom: 25px;
+    line-height: 1.6;
+  }
+  
+  .modal-buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+  }
+  
+  @media (max-width: 768px) {
+    header h1 { font-size: 1.8rem; }
+    .question-text { font-size: 1.1rem; }
+    .quiz-header { flex-direction: column; text-align: center; }
+    .progress-container { margin: 10px 0; width: 100%; }
+    .section-card { padding: 20px; }
+    .results-card { padding: 25px; }
+    .score-circle { width: 150px; height: 150px; }
+    .score-circle::before { width: 125px; height: 125px; }
+    .score-value { font-size: 2rem; }
+  }
+  
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-track { background: var(--black); }
+  ::-webkit-scrollbar-thumb { background: var(--maroon-dark); border-radius: 5px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--maroon); }
+  
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>⚙️ اختبار عمليات التصنيع</h1>
+    <p>منصة احترافية لاختبار المعرفة في الحفر والتكلفة والتشكيل</p>
+  </header>
+
+  <div id="homeScreen">
+    <div class="sections-grid">
+      <div class="section-card" onclick="startQuiz('drilling')">
+        <span class="section-icon">🔩</span>
+        <h3>الحفر</h3>
+        <p>ماكينات وعمليات وأدوات الحفر</p>
+        <div class="section-stats">
+          <div class="stat-item"><strong>60</strong>سؤال</div>
+          <div class="stat-item"><strong>MCQ</strong>اختيار متعدد</div>
+        </div>
+      </div>
+      
+      <div class="section-card" onclick="startQuiz('costs')">
+        <span class="section-icon">💰</span>
+        <h3>التكلفة</h3>
+        <p>تكاليف التصنيع وحساباتها</p>
+        <div class="section-stats">
+          <div class="stat-item"><strong>60</strong>سؤال</div>
+          <div class="stat-item"><strong>MCQ</strong>اختيار متعدد</div>
+        </div>
+      </div>
+      
+      <div class="section-card" onclick="startQuiz('forming')">
+        <span class="section-icon">🔧</span>
+        <h3>التشكيل</h3>
+        <p>عمليات تشكيل المعادن والانحناء</p>
+        <div class="section-stats">
+          <div class="stat-item"><strong>60</strong>سؤال</div>
+          <div class="stat-item"><strong>MCQ</strong>اختيار متعدد</div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="summary-card">
+      <h3>📊 ملخص الأداء السابق</h3>
+      <div id="previousSummary">
+        <p style="color: var(--text-dim); text-align: center; padding: 20px;">لم تبدأ أي اختبار بعد. اختر قسماً للبدء!</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="quizScreen" class="quiz-screen">
+    <div class="quiz-header">
+      <div class="quiz-title" id="quizTitle">القسم</div>
+      <div class="progress-container">
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-text" id="progressText">السؤال 1 من 60</div>
+      </div>
+      <button class="btn btn-exit" onclick="confirmExit()">🚪 انسحاب</button>
+    </div>
+    
+    <div class="question-card">
+      <div class="question-number" id="questionNumber">السؤال 1</div>
+      <div class="question-text" id="questionText"></div>
+      <div class="options-list" id="optionsList"></div>
+    </div>
+    
+    <div class="nav-buttons">
+      <button class="btn btn-nav" id="prevBtn" onclick="prevQuestion()">→ السابق</button>
+      <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()">التالي ←</button>
+    </div>
+  </div>
+
+  <div id="resultsScreen" class="results-screen">
+    <div class="results-card">
+      <div class="score-circle" id="scoreCircle">
+        <div class="score-value" id="scoreValue">0%</div>
+        <div class="score-label">النتيجة</div>
+      </div>
+      <h2 class="results-title" id="resultsTitle">أحسنت!</h2>
+      <p id="resultsMessage" style="color: var(--text-dim); margin-top: 10px;"></p>
+      
+      <div class="results-details">
+        <div class="detail-box">
+          <strong id="correctCount">0</strong>
+          <span>إجابات صحيحة</span>
+        </div>
+        <div class="detail-box">
+          <strong id="answeredCount">0</strong>
+          <span>أسئلة تمت الإجابة عليها</span>
+        </div>
+        <div class="detail-box">
+          <strong id="totalQuestions">0</strong>
+          <span>إجمالي الأسئلة</span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="summary-card">
+      <h3>📋 ملخص جميع الأقسام</h3>
+      <div id="allSectionsSummary"></div>
+    </div>
+    
+    <div class="action-buttons">
+      <button class="btn btn-primary" onclick="goHome()">🏠 العودة للرئيسية</button>
+      <button class="btn btn-nav" onclick="restartQuiz()">🔄 إعادة الاختبار</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="exitModal">
+  <div class="modal-content">
+    <h3>⚠️ تأكيد الانسحاب</h3>
+    <p>هل تريد الانسحاب من الاختبار؟ سيتم حساب درجتك بناءً على الأسئلة التي أتممتها.</p>
+    <div class="modal-buttons">
+      <button class="btn btn-exit" onclick="exitQuiz()">نعم، انسحب</button>
+      <button class="btn btn-nav" onclick="closeModal()">لا، أكمل</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// =================== بنك الأسئلة مع توزيع عشوائي للإجابات ===================
+
+const questions = {
+  drilling: [
+    {q: "ما هو الحفر؟", o: ["A process to polish surfaces", "A metal cutting process to make circular holes", "A welding technique", "A measurement method"], a: 1},
+    {q: "ما هي ماكينة الحفر؟", o: ["A manual tool for cutting", "A type of welding machine", "A machine that holds the drill in its spindle, rotating at high speed", "A measuring device"], a: 2},
+    {q: "ما هي أنواع ماكينات الحفر الأربعة؟", o: ["Lathe, mill, drill, grinder", "CNC, manual, automatic, semi", "Horizontal, vertical, angle, flat", "Portable, bench, radial and pillar"], a: 3},
+    {q: "ما هي العمليات الأربع التي تُنفذ على ماكينة الحفر؟", o: ["Cutting, welding, polishing, painting", "Drilling, reaming, countersinking and tapping", "Turning, milling, shaping, planning", "Grinding, honing, lapping, finishing"], a: 1},
+    {q: "ما الحركات التي تقوم بها الأداة أثناء الحفر؟", o: ["Only rotary motion", "Only linear motion", "Oscillating motion", "A circular cutting movement and a feed movement in a straight line"], a: 3},
+    {q: "أي حركة تُنشئ قوة القطع؟", o: ["The feed movement", "The cooling movement", "The return movement", "The circular cutting movement"], a: 3},
+    {q: "ما الذي يجعل قواطع الأداة تخترق المادة؟", o: ["The coolant pressure", "The spindle weight", "The feed force", "The cutting speed"], a: 2},
+    {q: "على ماذا تعتمد سرعة القطع v_c؟", o: ["Only the material", "Drill type, material, and required work quality", "Only the machine", "Only the operator"], a: 1},
+    {q: "لماذا تعتبر سرعة القطع مهمة؟", o: ["It affects the color of the hole", "It changes the machine weight", "It determines the room temperature", "It has a considerable influence on the service life of the tool"], a: 3},
+    {q: "كيف يمكن تحديد السرعة الدورانية n؟", o: ["Only by guessing", "By weighing the drill", "From speed diagrams, or calculated from v_c and drill diameter d", "By measuring the room"], a: 2},
+    {q: "ما هي سرعة القطع للصلب ذو R_m ≤ 600 N/mm²؟", o: ["10 m/min", "100 m/min", "5 m/min", "40 m/min"], a: 3},
+    {q: "ما هي المادة ذات أقل سرعة قطع في الجدول؟", o: ["Aluminium at 45 m/min", "Thermoplastics at 50 m/min", "Stainless steel (R_m ≥ 800 N/mm²) at 12 m/min", "Copper at 30 m/min"], a: 2},
+    {q: "ما هي المادة ذات أعلى سرعة قطع في الجدول؟", o: ["Stainless steel at 12 m/min", "Cast iron at 15 m/min", "Brass at 20 m/min", "Thermoplastics at 50 m/min"], a: 3},
+    {q: "كيف تتغير سرعة القطع بزيادة مقاومة الصلب؟", o: ["It increases", "It stays constant", "It decreases: 40, 30, 20 m/min", "It doubles"], a: 2},
+    {q: "كيف يتغير التقدم f مع قطر المثقاب؟", o: ["The feed decreases", "The feed stays constant", "The feed becomes zero", "The feed increases with the drill diameter"], a: 3},
+    {q: "ما هو سائل التبريد المستخدم لللدائن الحرارية؟", o: ["Water only", "Oil only", "Dry (no coolant)", "Emulsion only"], a: 2},
+    {q: "ما هو سائل التبريد المستخدم للحديد الزهر؟", o: ["Only oil", "Only water", "No coolant allowed", "Emulsion or dry"], a: 3},
+    {q: "ما هي أداة الحفر الأكثر استخداماً؟", o: ["The flat drill", "The twist drill", "The indexable drill", "The spade drill"], a: 1},
+    {q: "ما هي حدود استخدام المثقاب اللولبي؟", o: ["Any diameter", "Only 1 mm", "Only for wood", "Diameters up to 20 mm and depths up to 5 times the diameter"], a: 3},
+    {q: "ما هي الأجزاء الرئيسية للمثقاب اللولبي؟", o: ["Only a handle", "Only a blade", "A shaft and a cutting section with a drill point", "A motor and a switch"], a: 2},
+    {q: "ما هو الشكل الأساسي لحد قطع المثقاب؟", o: ["The sphere", "The wedge", "The cube", "The cylinder"], a: 1},
+    {q: "ما الذي يُشكل حدي القطع الرئيسي والثانوي؟", o: ["A single flat surface", "The handle", "Two opposing helical chip grooves", "The motor"], a: 2},
+    {q: "ما هو الغرض من المخروط البسيط للمثقاب؟", o: ["It increases the weight", "It decreases the friction of the guide chamfer in the drill hole", "It changes the color", "It makes the drill longer"], a: 1},
+    {q: "ما الذي يحدد زاوية الكسب γf؟", o: ["The operator's choice", "The shape and gradient of the helical groove", "The room temperature", "The machine brand"], a: 1},
+    {q: "كيف تتغير زاوية الكسب على طول حد القطع؟", o: ["It stays constant", "It increases", "It becomes zero", "It decreases from periphery to the centre, and is negative at the chisel edge"], a: 3},
+    {q: "ما هي زاوية الكسب الجانبية؟", o: ["The main cutting angle", "The clearance angle", "A secondary characteristic for the actual rake angle", "The point angle"], a: 2},
+    {q: "ما هي قيمة زاوية الكسب الجانبية عند المحيط؟", o: ["Zero degrees", "Ninety degrees", "One hundred eighty degrees", "Equivalent to the helix angle"], a: 3},
+    {q: "ما هو نوع المثقاب N المستخدم له؟", o: ["Only for aluminium", "Only for wood", "Universal use for steels up to R_m = 1000 N/mm²", "Only for plastic"], a: 2},
+    {q: "ما هو نوع المثقاب H المستخدم له؟", o: ["Hard steels", "Titanium", "Diamond", "Brittle, short-chipping non-ferrous metals and plastics"], a: 3},
+    {q: "ما هو نوع المثقاب W المستخدم له؟", o: ["Soft, long-chipping non-ferrous metals and plastics", "Hardened steel", "Cast iron only", "Ceramics"], a: 0},
+    {q: "ما هي زاوية اللولب لنوع المثقاب N؟", o: ["10°–15°", "30°–40°", "50°–60°", "70°–80°"], a: 1},
+    {q: "ما هي زاوية الرأس لنوع المثقاب N؟", o: ["90°", "118°", "130°", "60°"], a: 1},
+    {q: "ما هي زاوية اللولب لنوع المثقاب H؟", o: ["30°–40°", "40°–47°", "13°–19°", "50°–60°"], a: 2},
+    {q: "ما هي زاوية الرأس لنوع المثقاب H؟", o: ["118°", "90°", "130°", "150°"], a: 0},
+    {q: "ما هي زاوية اللولب لنوع المثقاب W؟", o: ["13°–19°", "30°–40°", "40°–47°", "5°–10°"], a: 2},
+    {q: "ما هي زاوية الرأس لنوع المثقاب W؟", o: ["118°", "90°", "60°", "130°"], a: 3},
+    {q: "أي نوع مثقاب تختار لسبيكة ألومنيوم؟", o: ["Type H", "Type N", "Type W", "Any type"], a: 2},
+    {q: "لماذا نختار النوع W للألومنيوم؟", o: ["Because it is the cheapest", "Because aluminium alloys are soft, long-chipping non-ferrous metals", "Because it is the shortest", "Because it is the heaviest"], a: 1},
+    {q: "ما هو الشيوكة (Countersinking)؟", o: ["A drilling operation", "A welding process", "An operation of making the end of a hole into a conical shape", "A measuring technique"], a: 2},
+    {q: "ما سرعة القطع المستخدمة في الشيوكة مقارنة بالحفر؟", o: ["Double the drilling speed", "Same as drilling", "Half of the cutting speed of drilling", "Ten times drilling speed"], a: 2},
+    {q: "ما معدل التقدم المستخدم في الشيوكة؟", o: ["Same as drilling", "Double drilling feed", "Up to 50% less than for drilling", "Zero feed"], a: 2},
+    {q: "كيف تختلف أدوات الشيوكة عن المثاقب؟", o: ["They are longer", "They have a smaller clearance angle and a larger flank", "They are heavier", "They have no cutting edges"], a: 1},
+    {q: "لماذا يهم تصميم أداة الشيوكة بهذا الشكل؟", o: ["To make it look nice", "To reduce weight", "To increase speed", "The countersink supports itself on the cut surface, preventing chatter marks"], a: 3},
+    {q: "كيف تُنتج الخيوط الداخلية يدوياً؟", o: ["Using drills", "Using screw taps", "Using hammers", "Using files"], a: 1},
+    {q: "ما الحركات التي يقوم بها الصنبور؟", o: ["Only cutting", "Only feed", "Both the cutting and the feed movement", "No movement"], a: 2},
+    {q: "ما الذي يحدد معدل تقدم الصنبور؟", o: ["The operator", "The thread pitch", "The machine", "The room temperature"], a: 1},
+    {q: "أي جزء من الصنبور مسؤول عن القطع؟", o: ["The shank", "The square", "The handle", "The conical chamfer"], a: 3},
+    {q: "كم دورة من الصنبور تقطع الخيط؟", o: ["Only one turn", "One hundred turns", "First two to eight turns depending on chamfer angle", "Zero turns"], a: 2},
+    {q: "ما وظيفة جزء التوجيه في الصنبور؟", o: ["It cuts the material", "It guides the screw tap into the threads just formed", "It cools the tool", "It measures the depth"], a: 1},
+    {q: "كيف تختلف صنابير المواد الطويلة اللينة؟", o: ["They are shorter", "They have no grooves", "They are heavier", "They have larger rake angles and chip grooves"], a: 3},
+    {q: "مم تتكون طقم الصنبور اليدوي ثلاثي القطع؟", o: ["Three identical cutters", "Initial, middle and finishing cutters", "One cutter only", "Five cutters"], a: 1},
+    {q: "متى يُستخدم طقم الصنبور ثلاثي القطع؟", o: ["Only for wood", "Only for plastic", "For threads in blind holes or long through holes", "Never"], a: 2},
+    {q: "مم يتكون طقم الصنبور ثنائي القطع؟", o: ["Three cutters", "Four cutters", "Initial and finishing cutter only", "Five cutters"], a: 2},
+    {q: "متى يُستخدم طقم الصنبور ثنائي القطع؟", o: ["For all threads", "For wood only", "For plastic only", "For fine threads and Whitworth pipe threads"], a: 3},
+    {q: "احسب n لمثقاب قطره 10 mm بسرعة 40 m/min", o: ["≈ 500 min⁻¹", "≈ 1,273 min⁻¹", "≈ 2,000 min⁻¹", "≈ 100 min⁻¹"], a: 1},
+    {q: "احسب n لمثقاب قطره 12 mm بسرعة 30 m/min", o: ["≈ 1,000 min⁻¹", "≈ 500 min⁻¹", "≈ 2,000 min⁻¹", "≈ 796 min⁻¹"], a: 3},
+    {q: "مثقاب قطره 8 mm يدور بسرعة 1,000 min⁻¹، ما هي v_c؟", o: ["≈ 10 m/min", "≈ 50 m/min", "≈ 25.1 m/min", "≈ 100 m/min"], a: 2},
+    {q: "ما أقصى عمق حفر لمثقاب 12 mm؟", o: ["12 mm", "120 mm", "24 mm", "60 mm"], a: 3},
+    {q: "إذا كانت سرعة الحفر 30 m/min، فما سرعة الشيوكة؟", o: ["30 m/min", "15 m/min", "60 m/min", "7.5 m/min"], a: 1},
+    {q: "إذا كان تقدم الحفر 0.20 mm، فما أقل تقدم مسموح في الشيوكة؟", o: ["0.20 mm", "0.40 mm", "0.05 mm", "0.10 mm"], a: 3}
+  ],
+  
+  costs: [
+    {q: "ما هي تكاليف التصنيع؟", o: ["The costs of selling products", "The costs of advertising", "The costs necessary to convert raw materials into products", "The costs of transportation only"], a: 2},
+    {q: "لماذا يجب ربط جميع تكاليف التصنيع بالوحدات المنتجة؟", o: ["For internal use only", "For tax evasion", "For marketing purposes", "For external financial reporting (US GAAP)"], a: 3},
+    {q: "لماذا نحدد تكاليف التصنيع؟ (سبب أول)", o: ["To hide profits", "To know the costs required for the business in production", "To reduce quality", "To increase waste"], a: 1},
+    {q: "لماذا نحدد تكاليف التصنيع؟ (سبب ثاني)", o: ["To confuse customers", "To avoid taxes", "To use them in determining the cost of selling the product or setting its price", "To reduce sales"], a: 2},
+    {q: "لماذا نحدد تكاليف التصنيع؟ (سبب ثالث)", o: ["To increase losses", "To hide data", "To reduce production", "To determine whether a profit or a loss is achieved when the product is sold"], a: 3},
+    {q: "إلى كم فئة تقسم تكاليف التصنيع عادة؟", o: ["Two categories", "Three categories", "Four categories", "Five categories"], a: 1},
+    {q: "ما هي فئات تكاليف التصنيع الثلاث؟", o: ["Sales, marketing, and admin", "Rent, utilities, and taxes", "Only materials and labor", "Direct materials, direct labor, and factory overhead"], a: 3},
+    {q: "ما هي المواد المباشرة؟", o: ["Office supplies", "The cost of materials that become part of the finished product", "Cleaning materials", "Advertising materials"], a: 1},
+    {q: "ما مثال على المواد المباشرة؟", o: ["Office paper", "Wood in the manufacture of wooden furniture", "Cleaning soap", "Printer ink"], a: 1},
+    {q: "ما هو العمل المباشر؟", o: ["The CEO's salary", "The cost of wages of individuals physically involved in converting raw materials", "The accountant's salary", "The security guard's salary"], a: 1},
+    {q: "ما مثال على العمل المباشر؟", o: ["Manager's salary", "Receptionist's salary", "Cleaner's salary", "Wages of the person cutting wood and assemblers"], a: 3},
+    {q: "ما هي نفقات المصنع (التكاليف العامة)؟", o: ["Only raw materials", "Only wages", "All other costs incurred in manufacturing that cannot be directly traced to physical units", "Only rent"], a: 2},
+    {q: "ما مثال على نفقات المصنع؟", o: ["Wood for furniture", "Assembler's wages", "Sales commission", "Wages of inspector and depreciation of factory equipment"], a: 3},
+    {q: "بأي اسم آخر توصف نفقات المصنع؟", o: ["Direct costs", "Sales costs", "Indirect manufacturing costs", "Administrative costs"], a: 2},
+    {q: "صنف: الخشب في مصنع أثاث", o: ["Direct labor (DL)", "Overhead (OH)", "Direct materials (DM)", "None"], a: 2},
+    {q: "صنف: أجور عامل التجميع", o: ["Direct materials (DM)", "Overhead (OH)", "None", "Direct labor (DL)"], a: 3},
+    {q: "صنف: أجور مفتش الأثاث المكتمل", o: ["Direct labor (DL)", "Direct materials (DM)", "Overhead (OH)", "None"], a: 2},
+    {q: "صنف: إهلاك معدات المصنع", o: ["Direct labor (DL)", "Direct materials (DM)", "None", "Overhead (OH)"], a: 3},
+    {q: "لماذا تسمى نفقات المصنع تكلفة غير مباشرة؟", o: ["Because it is small", "Because it cannot be traced directly to physical units economically", "Because it is hidden", "Because it is optional"], a: 1},
+    {q: "ما معادلة حساب تكلفة التصنيع؟", o: ["MC = Sales - Profit", "MC = Price × Quantity", "MC = Assets - Liabilities", "MC = Labor + Materials + Overhead"], a: 3},
+    {q: "كيف تجد تكلفة التصنيع للوحدة؟", o: ["Multiply by two", "Add all expenses", "Subtract profit", "Divide total manufacturing cost by number of units produced"], a: 3},
+    {q: "العمل = 100,000، المواد = 75,000، النفقات = 200,000. احسب MC", o: ["175,000 EGP", "275,000 EGP", "375,000 EGP", "475,000 EGP"], a: 2},
+    {q: "إذا أنتج المصنع 1,000 وحدة، ما تكلفة الوحدة؟", o: ["100 EGP", "500 EGP", "375 EGP", "250 EGP"], a: 2},
+    {q: "ورشة أنفقت: عمل 50,000، مواد 30,000، نفقات 20,000، وأنتجت 500 وحدة. ما التكلفة الإجمالية؟", o: ["50,000 EGP", "150,000 EGP", "100,000 EGP", "200,000 EGP"], a: 2},
+    {q: "ما تكلفة الوحدة في السؤال السابق؟", o: ["100 EGP", "300 EGP", "500 EGP", "200 EGP"], a: 3},
+    {q: "إجمالي MC = 250,000، العمل = 80,000، النفقات = 100,000. ما تكلفة المواد؟", o: ["170,000 EGP", "30,000 EGP", "70,000 EGP", "100,000 EGP"], a: 2},
+    {q: "مصنع أنتج 400 وحدة بتكلفة 120,000 وباع كل وحدة بـ 350. ما تكلفة الوحدة؟", o: ["350 EGP", "400 EGP", "250 EGP", "300 EGP"], a: 3},
+    {q: "ما إجمالي المبيعات في السؤال السابق؟", o: ["120,000 EGP", "100,000 EGP", "160,000 EGP", "140,000 EGP"], a: 3},
+    {q: "ما الربح الإجمالي في السؤال السابق؟", o: ["10,000 EGP", "30,000 EGP", "0 EGP", "20,000 EGP"], a: 3},
+    {q: "ما الربح للوحدة في السؤال السابق؟", o: ["100 EGP", "350 EGP", "50 EGP", "300 EGP"], a: 2},
+    {q: "أين تُستخدم تكاليف الوحدة في القوائم المالية؟", o: ["Nowhere", "Only in tax returns", "Only in marketing", "To value inventory on balance sheet and COGS on income statement"], a: 3},
+    {q: "ما هو الميزانية العمومية؟", o: ["Income statement", "Balance sheet", "Cash flow", "Trial balance"], a: 1},
+    {q: "ما هو بيان الدخل؟", o: ["Balance sheet", "Cash flow", "Income statement", "Equity statement"], a: 2},
+    {q: "ما هي تكلفة البضاعة المباعة؟", o: ["Gross profit", "Net income", "Revenue", "Cost of goods sold"], a: 3},
+    {q: "إذا كانت التكلفة 500 والسعر 600، ما الربح؟", o: ["500", "600", "1100", "100"], a: 3},
+    {q: "إذا كانت التكلفة 500 والسعر 450، ماذا حدث؟", o: ["Profit of 50", "Break even", "Profit of 500", "Loss of 50"], a: 3},
+    {q: "ما هو US GAAP؟", o: ["A tax law", "A production method", "A marketing strategy", "US Generally Accepted Accounting Principles"], a: 3},
+    {q: "أي من التالي يعتبر مادة مباشرة في صناعة السيارات؟", o: ["Factory electricity", "Supervisor salary", "Steel body panels", "Office rent"], a: 2},
+    {q: "أي من التالي يعتبر عملاً مباشراً؟", o: ["CEO salary", "Security wages", "Accountant salary", "Assembly line worker wages"], a: 3},
+    {q: "أي من التالي يعتبر تكلفة عامة؟", o: ["Raw steel", "Assembly wages", "Sales commission", "Factory depreciation"], a: 3},
+    {q: "إذا كان MC = 1,000,000 وعدد الوحدات 10,000، ما تكلفة الوحدة؟", o: ["1,000", "10,000", "10", "100"], a: 3},
+    {q: "ما الذي لا يُعتبر تكلفة تصنيع؟", o: ["Raw materials", "Factory labor", "Marketing expenses", "Factory overhead"], a: 2},
+    {q: "ما الذي يُعتبر تكلفة فترة وليس تكلفة منتج؟", o: ["Direct materials", "Direct labor", "Factory overhead", "Administrative salaries"], a: 3},
+    {q: "كيف نحسب إجمالي الربح؟", o: ["Sales + Expenses", "Assets - Liabilities", "Revenue + Costs", "Sales - Cost of goods sold"], a: 3},
+    {q: "كيف نحسب صافي الدخل؟", o: ["Sales - Materials only", "Revenue × 2", "Costs + Profit", "Gross profit - All expenses - Taxes"], a: 3},
+    {q: "ما هي تكلفة المخزون؟", o: ["Only materials", "Only labor", "Selling price", "All manufacturing costs attached to unsold units"], a: 3},
+    {q: "ما هي المواد غير المباشرة؟", o: ["Main raw materials", "Finished products", "Materials that cannot be traced to specific units", "Sold goods"], a: 2},
+    {q: "ما مثال على المواد غير المباشرة؟", o: ["Steel for car body", "Wood for furniture", "Fabric for shirts", "Lubricants for machines"], a: 3},
+    {q: "ما هي العمالة غير المباشرة؟", o: ["Assembly workers", "Machine operators", "Labor that cannot be traced to specific units", "Welders"], a: 2},
+    {q: "ما مثال على العمالة غير المباشرة؟", o: ["Assembly worker wages", "Welder wages", "Cutter wages", "Maintenance worker wages"], a: 3},
+    {q: "ما هي التكلفة الأساسية؟", o: ["Only materials", "Only labor", "Overhead only", "Direct materials + Direct labor"], a: 3},
+    {q: "ما هي تكلفة التحويل؟", o: ["Materials + Labor", "Only overhead", "Only materials", "Direct labor + Overhead"], a: 3},
+    {q: "إذا كانت DM = 50, DL = 30, OH = 20، ما التكلفة الأساسية؟", o: ["50", "30", "80", "100"], a: 2},
+    {q: "ما هي تكلفة التحويل في السؤال السابق؟", o: ["80", "100", "30", "50"], a: 3},
+    {q: "ما هي تكلفة البضاعة المتاحة للبيع؟", o: ["Only sales", "Only materials", "Only labor", "Beginning inventory + Cost of goods manufactured"], a: 3},
+    {q: "كيف نحسب تكلفة البضاعة المصنوعة؟", o: ["Only materials", "Only labor", "Sales - Profit", "DM used + DL + OH applied + Beginning WIP - Ending WIP"], a: 3},
+    {q: "ما هو عمل قيد التنفيذ (WIP)؟", o: ["Finished goods", "Raw materials", "Sold goods", "Partially completed goods"], a: 3},
+    {q: "ما هو المخزون النهائي؟", o: ["Raw materials", "WIP", "Scrap", "Finished goods ready for sale"], a: 3},
+    {q: "ما هو الهدف من حساب تكلفة الوحدة؟", o: ["Only for tax", "Only for marketing", "All of the above (valuation, pricing, profit analysis)", "Only for managers"], a: 2},
+    {q: "إذا زادت النفقات العامة، ماذا يحدث لتكلفة الوحدة؟", o: ["It decreases", "It stays same", "It becomes zero", "It increases"], a: 3}
+  ],
+  
+  forming: [
+    {q: "ما هو التشكيل (Forming)؟", o: ["Cutting material", "Making a workpiece by plastic deformation of an initial part", "Welding pieces", "Painting surfaces"], a: 1},
+    {q: "لماذا التشكيل أرخص من القطع في كثير من الأشكال؟", o: ["Forming is always slower", "Forming uses more material", "Many shapes are cheaper to form than to machine", "Forming needs more workers"], a: 2},
+    {q: "في أي نطاق يحدث التشكيل؟", o: ["In the elastic range only", "Strictly within the plastic range between yield and tensile strength", "Beyond tensile strength", "At zero stress"], a: 1},
+    {q: "ما هي المواد القابلة للتشكيل فقط؟", o: ["Brittle materials only", "Hard materials only", "Tough, ductile materials", "Ceramics only"], a: 2},
+    {q: "ماذا يعني الاستطالة البلاستيكية العالية؟", o: ["Impossible to form", "High cracking tendency", "Easy forming with little springback", "High hardness"], a: 2},
+    {q: "ما مثال على سبائك الألومنيوم القابلة للتشكيل؟", o: ["Cast iron", "EN-AW-AlMn1", "Hardened steel", "Ceramic"], a: 1},
+    {q: "ما هو Re في مخطط الإجهاد-الانفعال؟", o: ["Tensile strength", "Yield point", "Elastic limit", "Breaking point"], a: 1},
+    {q: "ما هو Rm في مخطط الإجهاد-الانفعال؟", o: ["Yield point", "Elastic limit", "Compression strength", "Tensile strength"], a: 3},
+    {q: "متى يحدث التشكيل على البارد؟", o: ["Above recrystallization temperature", "At room temperature", "At 1000°C", "At melting point"], a: 1},
+    {q: "ما الذي يحدث للمادة أثناء التشكيل على البارد؟", o: ["Material melts", "Material becomes softer", "Material hardens and embrittles", "Material evaporates"], a: 2},
+    {q: "ماذا نحتاج لمنع التشقق في التشكيل البارد؟", o: ["More force only", "Cooling with water", "Intermediate annealing", "Painting"], a: 2},
+    {q: "متى يحدث التشكيل على الساخن؟", o: ["At room temperature", "Below zero", "Above recrystallization temperature", "At freezing point"], a: 2},
+    {q: "ما ميزة التشكيل على الساخن؟", o: ["Higher force needed", "More cracking", "Lower deformation force required", "More embrittlement"], a: 2},
+    {q: "ما دورة التشكيل البارد؟", o: ["Only one step", "Heating only", "Cooling only", "Raw part → Cold forming → Strain hardening → Intermediate annealing → Finished part"], a: 3},
+    {q: "ما هو التصلب بالانفعال (Strain hardening)؟", o: ["Material melts", "Material becomes softer", "Material becomes harder and brittle during cold work", "Material evaporates"], a: 2},
+    {q: "ماذا يفعل التلدين (Annealing)؟", o: ["Increases hardness", "Makes material brittle", "Removes hardening and embrittlement", "Melts the metal"], a: 2},
+    {q: "ماذا يحدث للألياف الخارجية أثناء الانحناء؟", o: ["They are compressed", "They stay unchanged", "They break", "They are stretched (tension)"], a: 3},
+    {q: "ماذا يحدث للألياف الداخلية أثناء الانحناء؟", o: ["They are stretched", "They stay unchanged", "They are compressed", "They evaporate"], a: 2},
+    {q: "ما هو المحور المتعادل (Neutral axis)؟", o: ["The outer layer", "The inner layer", "The layer that keeps its length unchanged", "The surface layer"], a: 2},
+    {q: "ما هو الطول الفعلي (Effective length)؟", o: ["Length of outer fibres", "Length of inner fibres", "Total width", "Length of the neutral axis"], a: 3},
+    {q: "ماذا يحدث للمحور المتعادل في الأنصاف الكبيرة؟", o: ["It shifts outward", "It disappears", "It breaks", "Forces are balanced, neutral axis remains in the center"], a: 3},
+    {q: "ماذا يحدث للمحور المتعادل في الأنصاف الصغيرة؟", o: ["It stays in the center", "It moves outward", "Neutral axis displaces inward, away from the middle", "It disappears"], a: 2},
+    {q: "لماذا يتحرك المحور المتعادل في الأنصاف الصغيرة؟", o: ["Inside stretches more", "No reason", "Temperature effect", "Outside stretches more than inside compresses"], a: 3},
+    {q: "ما هو عامل التعويض v؟", o: ["A type of tool", "A material property", "Mathematical compensation factor for shifted neutral axis", "A temperature value"], a: 2},
+    {q: "متى يكون المحور المتعادل في المركز؟", o: ["Small radius (r ≤ 5s)", "Zero radius", "Large radius (r > 5s)", "Any radius"], a: 2},
+    {q: "كيف نحسب الطول الفعلي للأنصاف الكبيرة؟", o: ["L = L₁ × L₂", "L = L₁ + L₂ + L₃ + ... + Lₙ (sum of all straight and curved lengths)", "L = L₁ - L₂", "L = L₁ / L₂"], a: 1},
+    {q: "ما هو الانحناء الحر (Free bending)؟", o: ["Sheet clamped between beams", "Punch matches die shape perfectly", "Punch forces material into a die supported at two points", "Sheet heated first"], a: 2},
+    {q: "ما الذي يحدد نصف قطر الانحناء في الانحناء الحر؟", o: ["Punch color", "Room temperature", "Operator skill", "Die opening width (W)"], a: 3},
+    {q: "ما هو الانحناء بالقالب (Die bending)؟", o: ["Free bending", "Swing folding", "Hot forming", "Punch forces sheet to match the die shape perfectly (V or U bending)"], a: 3},
+    {q: "ما ميزة الانحناء بالقالب؟", o: ["Lower accuracy", "Slower process", "More expensive tools", "Higher accuracy than free bending"], a: 3},
+    {q: "ما هو الطي التأرجحي (Swing folding)؟", o: ["Punch into die", "Free bending", "Sheet clamped between upper/lower beams, pivoting beam rotates metal", "Hot forming"], a: 2},
+    {q: "ما هي استخدامات الطي التأرجحي؟", o: ["Thick plates only", "Hot metals only", "Large structures", "Short legs, delicate/coated surfaces (no scratches)"], a: 3},
+    {q: "ما هي طريقة الانحناء الأفضل للإنتاج الكمي؟", o: ["Free bending", "Swing folding", "Hand bending", "Die bending"], a: 3},
+    {q: "ما هي طريقة الانحناء الأفضل للأسطح المطلية؟", o: ["Die bending", "Free bending", "Hammer bending", "Swing folding"], a: 3},
+    {q: "ما هي طريقة الانحناء الأفضل لزوايا متعددة بدون تغيير الأدوات؟", o: ["Die bending", "Swing folding", "Free bending", "Press bending"], a: 2},
+    {q: "ما معادلة حساب الطول الفعلي لزاوية 90°؟", o: ["L = l₁ × l₂", "L = l₁ + l₂ + l₃ + ... + lₙ − n·v", "L = l₁ + v", "L = n × v"], a: 1},
+    {q: "في معادلة الانحناء، ما هو n؟", o: ["Sheet thickness", "Bend radius", "Material type", "Number of bends"], a: 3},
+    {q: "في معادلة الانحناء، ما هو v؟", o: ["Sheet thickness", "Bend radius", "Bend allowance (compensation factor)", "Number of bends"], a: 2},
+    {q: "على ماذا تعتمد قيمة v؟", o: ["Only material type", "Only temperature", "Only operator", "Bending radius (r) and sheet thickness (s)"], a: 3},
+    {q: "ما قيمة v تقريباً لـ s=1 mm, r=1 mm في انحناء 90°؟", o: ["0.5 mm", "5.0 mm", "1.9 mm", "10 mm"], a: 2},
+    {q: "ما قيمة v لـ s=2 mm, r=4 mm في انحناء 90°؟", o: ["1.0 mm", "10 mm", "0.5 mm", "4.5 mm"], a: 3},
+    {q: "أجزاء: 40, 60, 30 mm، انحناءان 90° مع v₁=1.9 و v₂=2.1. ما L؟", o: ["130 mm", "100 mm", "126 mm", "150 mm"], a: 2},
+    {q: "إذا كانت a=25, b=20, c=15، v=4.5، n=2، ما L؟", o: ["60 mm", "45 mm", "70 mm", "51 mm"], a: 3},
+    {q: "كيف نحسب طول القوس l₂ من القطر d والزاوية α؟", o: ["l₂ = d × α", "l₂ = π·d·α / 360", "l₂ = π·d·α", "l₂ = α / 360"], a: 1},
+    {q: "إذا كان d=114 mm, α=150°، ما طول القوس؟", o: ["≈ 100 mm", "≈ 200 mm", "≈ 50 mm", "≈ 149 mm"], a: 3},
+    {q: "ما هو معامل التصحيح k؟", o: ["A type of tool", "A material", "Corrects v for the ratio r/s", "A temperature"], a: 2},
+    {q: "ما معادلة k؟", o: ["k = r × s", "k = 0.65 + 0.5·log₁₀(r/s)", "k = r / s", "k = r + s"], a: 1},
+    {q: "ما قيمة k عندما r/s = 1؟", o: ["1.0", "0.5", "2.0", "0.65"], a: 3},
+    {q: "ما قيمة k عندما r/s = 4؟", o: ["0.65", "1.5", "0.5", "0.95"], a: 3},
+    {q: "ما قيمة k عندما r/s > 5؟", o: ["1.0", "2.0", "0.5 (simple formula)", "0.0"], a: 2},
+    {q: "ما هي β في معادلات الانحناء؟", o: ["Bend radius", "Sheet thickness", "Material type", "Aperture (opening) angle"], a: 3},
+    {q: "ما معادلة v لـ β من 0° إلى 90°؟", o: ["v = r × s", "v = 2(r+s) − [π·(180°−β)/180°]·(r + s·k/2)", "v = β × k", "v = 0"], a: 1},
+    {q: "ماذا يحدث لـ v عندما β > 165°؟", o: ["v becomes very large", "v = 100", "v = infinity", "v ≈ 0 (negligible)"], a: 3},
+    {q: "ما نوع المواد المثالية للانحناء مع ارتداد قليل؟", o: ["Brittle materials", "Hardened steel", "Plain carbon steels and aluminium alloys with high plastic elongation", "Ceramics"], a: 2},
+    {q: "ما هو الارتداد (Springback)؟", o: ["A type of tool", "A heating process", "The elastic recovery of the material after bending", "A cutting method"], a: 2},
+    {q: "أي المواد لديها ارتداد أقل؟", o: ["Brittle materials", "Hard materials", "Materials with high plastic elongation", "Ceramics"], a: 2},
+    {q: "ما الذي يدعم الصفيحة في الانحناء الحر؟", o: ["One point only", "The die supports at two points", "No support", "Magnetic field"], a: 1},
+    {q: "ما الذي يُسبب التشوه الدائم في الانحناء بالقالب؟", o: ["Heating only", "Cooling only", "Gravity", "Punch forces sheet to match die shape"], a: 3},
+    {q: "ما الذي يدور في الطي التأرجحي؟", o: ["The sheet rotates alone", "The die rotates", "Nothing rotates", "The pivoting bending beam rotates the sheet around the profile"], a: 3},
+    {q: "ما هي درجة حرارة إعادة التبلور؟", o: ["Room temperature", "The temperature above which hot forming occurs", "Zero degrees", "Melting point"], a: 1},
+    {q: "ما الفرق الرئيسي بين التشكيل البارد والساخن؟", o: ["No difference", "Cold is always better", "Hot is always better", "Cold: room temp, hardening; Hot: above recrystallization, lower force"], a: 3}
+  ]
+};
+
+// =================== حالة التطبيق ===================
+
+let state = {
+  currentSection: null,
+  currentQuestion: 0,
+  answers: {},
+  results: JSON.parse(localStorage.getItem('quizResults') || '{}')
+};
+
+const sectionNames = {
+  drilling: 'الحفر',
+  costs: 'التكلفة',
+  forming: 'التشكيل'
+};
+
+// =================== الوظائف ===================
+
+function startQuiz(section) {
+  state.currentSection = section;
+  state.currentQuestion = 0;
+  state.answers = {};
+  
+  document.getElementById('homeScreen').classList.add('hidden');
+  document.getElementById('quizScreen').classList.add('active');
+  document.getElementById('quizTitle').textContent = '📝 اختبار: ' + sectionNames[section];
+  
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const section = state.currentSection;
+  const qIndex = state.currentQuestion;
+  const q = questions[section][qIndex];
+  const total = questions[section].length;
+  
+  document.getElementById('questionNumber').textContent = `السؤال ${qIndex + 1} من ${total}`;
+  document.getElementById('questionText').textContent = q.q;
+  document.getElementById('progressText').textContent = `السؤال ${qIndex + 1} من ${total}`;
+  document.getElementById('progressFill').style.width = `${((qIndex + 1) / total) * 100}%`;
+  
+  const optionsList = document.getElementById('optionsList');
+  optionsList.innerHTML = '';
+  
+  const letters = ['A', 'B', 'C', 'D'];
+  q.o.forEach((opt, idx) => {
+    const div = document.createElement('div');
+    div.className = 'option' + (state.answers[qIndex] === idx ? ' selected' : '');
+    div.innerHTML = `<div class="option-letter">${letters[idx]}</div><div>${opt}</div>`;
+    div.onclick = () => selectOption(idx);
+    optionsList.appendChild(div);
+  });
+  
+  document.getElementById('prevBtn').disabled = qIndex === 0;
+  document.getElementById('nextBtn').textContent = qIndex === total - 1 ? '✓ إنهاء الاختبار' : 'التالي ←';
+}
+
+function selectOption(idx) {
+  state.answers[state.currentQuestion] = idx;
+  renderQuestion();
+}
+
+function nextQuestion() {
+  const total = questions[state.currentSection].length;
+  if (state.currentQuestion < total - 1) {
+    state.currentQuestion++;
+    renderQuestion();
+  } else {
+    finishQuiz();
+  }
+}
+
+function prevQuestion() {
+  if (state.currentQuestion > 0) {
+    state.currentQuestion--;
+    renderQuestion();
+  }
+}
+
+function confirmExit() {
+  document.getElementById('exitModal').classList.add('active');
+}
+
+function closeModal() {
+  document.getElementById('exitModal').classList.remove('active');
+}
+
+function exitQuiz() {
+  closeModal();
+  finishQuiz(true);
+}
+
+function finishQuiz(isExit = false) {
+  const section = state.currentSection;
+  const total = questions[section].length;
+  const answered = Object.keys(state.answers).length;
+  let correct = 0;
+  
+  for (let qIdx in state.answers) {
+    if (state.answers[qIdx] === questions[section][qIdx].a) {
+      correct++;
+    }
+  }
+  
+  const percentage = answered > 0 ? Math.round((correct / answered) * 100) : 0;
+  
+  state.results[section] = {
+    correct,
+    answered,
+    total,
+    percentage,
+    date: new Date().toLocaleDateString('ar-EG')
+  };
+  localStorage.setItem('quizResults', JSON.stringify(state.results));
+  
+  showResults(percentage, correct, answered, total, isExit);
+}
+
+function showResults(percentage, correct, answered, total, isExit) {
+  document.getElementById('quizScreen').classList.remove('active');
+  document.getElementById('resultsScreen').classList.add('active');
+  
+  const scoreCircle = document.getElementById('scoreCircle');
+  scoreCircle.style.setProperty('--score-percent', percentage + '%');
+  
+  document.getElementById('scoreValue').textContent = percentage + '%';
+  document.getElementById('correctCount').textContent = correct;
+  document.getElementById('answeredCount').textContent = answered;
+  document.getElementById('totalQuestions').textContent = total;
+  
+  let title = '', message = '';
+  if (percentage >= 90) { title = '🏆 ممتاز!'; message = 'أداء استثنائي، استمر على هذا المستوى!'; }
+  else if (percentage >= 75) { title = '🎉 جيد جداً!'; message = 'نتيجة رائعة، يمكنك تحقيق الأفضل!'; }
+  else if (percentage >= 60) { title = '👍 جيد'; message = 'نتيجة جيدة، راجع بعض المفاهيم للتحسن.'; }
+  else if (percentage >= 40) { title = '📚 مقبول'; message = 'تحتاج لمزيد من المراجعة والدراسة.'; }
+  else { title = '💪 حاول مرة أخرى'; message = 'لا تيأس، راجع المادة وحاول مجدداً!'; }
+  
+  if (isExit) {
+    title = '⚠️ انسحاب من الاختبار';
+    message = `تم حساب درجتك بناءً على ${answered} سؤال من أصل ${total}.`;
+  }
+  
+  document.getElementById('resultsTitle').textContent = title;
+  document.getElementById('resultsMessage').textContent = message;
+  
+  renderAllSectionsSummary();
+}
+
+function renderAllSectionsSummary() {
+  const container = document.getElementById('allSectionsSummary');
+  let html = '';
+  let totalCorrect = 0, totalAnswered = 0, totalQuestions = 0;
+  
+  ['drilling', 'costs', 'forming'].forEach(section => {
+    const r = state.results[section];
+    if (r) {
+      html += `
+        <div class="summary-row">
+          <span>${sectionNames[section]}</span>
+          <span>${r.correct}/${r.answered} (${r.percentage}%)</span>
+        </div>
+      `;
+      totalCorrect += r.correct;
+      totalAnswered += r.answered;
+      totalQuestions += r.total;
+    } else {
+      html += `
+        <div class="summary-row">
+          <span>${sectionNames[section]}</span>
+          <span style="color: var(--text-dim);">لم يُجرَ بعد</span>
+        </div>
+      `;
+      totalQuestions += 60;
+    }
+  });
+  
+  const overallPercent = totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : 0;
+  html += `
+    <div class="summary-row">
+      <span>🏆 الإجمالي الكلي</span>
+      <span>${totalCorrect}/${totalAnswered} من ${totalQuestions} (${overallPercent}%)</span>
+    </div>
+  `;
+  
+  container.innerHTML = html;
+}
+
+function goHome() {
+  document.getElementById('resultsScreen').classList.remove('active');
+  document.getElementById('homeScreen').classList.remove('hidden');
+  renderPreviousSummary();
+}
+
+function renderPreviousSummary() {
+  const container = document.getElementById('previousSummary');
+  const results = state.results;
+  const keys = Object.keys(results);
+  
+  if (keys.length === 0) {
+    container.innerHTML = '<p style="color: var(--text-dim); text-align: center; padding: 20px;">لم تبدأ أي اختبار بعد. اختر قسماً للبدء!</p>';
+    return;
+  }
+  
+  let html = '';
+  let totalCorrect = 0, totalAnswered = 0;
+  
+  keys.forEach(section => {
+    const r = results[section];
+    html += `
+      <div class="summary-row">
+        <span>${sectionNames[section]} <small style="color: var(--text-dim);">(${r.date})</small></span>
+        <span>${r.correct}/${r.answered} (${r.percentage}%)</span>
+      </div>
+    `;
+    totalCorrect += r.correct;
+    totalAnswered += r.answered;
+  });
+  
+  const overallPercent = totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : 0;
+  html += `
+    <div class="summary-row">
+      <span>🏆 الإجمالي الكلي</span>
+      <span>${totalCorrect}/${totalAnswered} (${overallPercent}%)</span>
+    </div>
+  `;
+  
+  container.innerHTML = html;
+}
+
+function restartQuiz() {
+  startQuiz(state.currentSection);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderPreviousSummary();
+});
+</script>
+
+</body>
+</html>
