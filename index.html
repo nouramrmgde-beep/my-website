@@ -3,22 +3,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>اختبار عمليات التصنيع</title>
+<title>اختبار عمليات التصنيع | Qwen</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
   
   :root {
     --black: #0a0a0a;
     --black-2: #141414;
-    --black-3: #0e0909;
-    --maroon: #361019;
-    --maroon-light: #3a0611;
-    --maroon-dark: #2c0710;
+    --black-3: #1c1c1c;
+    --maroon: #800020;
+    --maroon-light: #a01030;
+    --maroon-dark: #5a0015;
     --gold: #d4af37;
     --text: #f0f0f0;
     --text-dim: #a0a0a0;
     --success: #2ecc71;
     --danger: #e74c3c;
+    --warning: #f39c12;
   }
   
   body {
@@ -176,7 +177,7 @@
     margin-bottom: 3px;
   }
   
-  .quiz-screen {
+  .quiz-screen, .review-screen {
     display: none;
     animation: fadeIn 1s ease;
   }
@@ -186,7 +187,7 @@
     to { opacity: 1; }
   }
   
-  .quiz-screen.active {
+  .quiz-screen.active, .review-screen.active {
     display: block;
   }
   
@@ -273,6 +274,37 @@
   
   .btn-primary:disabled {
     opacity: 0.5;
+    cursor: not-allowed;
+  }
+  
+  .btn-review {
+    background: linear-gradient(135deg, var(--warning), #e67e22);
+    color: white;
+    padding: 14px 30px;
+    font-size: 1.1rem;
+  }
+  
+  .btn-review:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(243,156,18,0.5);
+  }
+  
+  .btn-nav {
+    background: var(--black-3);
+    color: var(--text);
+    border: 2px solid var(--maroon-dark);
+    padding: 12px 25px;
+    flex: 1;
+    min-width: 120px;
+  }
+  
+  .btn-nav:hover:not(:disabled) {
+    border-color: var(--maroon-light);
+    background: var(--maroon-dark);
+  }
+  
+  .btn-nav:disabled {
+    opacity: 0.3;
     cursor: not-allowed;
   }
   
@@ -369,25 +401,6 @@
     gap: 15px;
     margin-top: 20px;
     flex-wrap: wrap;
-  }
-  
-  .btn-nav {
-    background: var(--black-3);
-    color: var(--text);
-    border: 2px solid var(--maroon-dark);
-    padding: 12px 25px;
-    flex: 1;
-    min-width: 120px;
-  }
-  
-  .btn-nav:hover:not(:disabled) {
-    border-color: var(--maroon-light);
-    background: var(--maroon-dark);
-  }
-  
-  .btn-nav:disabled {
-    opacity: 0.3;
-    cursor: not-allowed;
   }
   
   .results-screen {
@@ -566,6 +579,184 @@
     justify-content: center;
   }
   
+  /* =================== شاشة المراجعة =================== */
+  .review-header {
+    background: linear-gradient(135deg, var(--black-2), var(--black-3));
+    border: 2px solid var(--warning);
+    border-radius: 16px;
+    padding: 30px;
+    text-align: center;
+    margin-bottom: 25px;
+    animation: slideIn 1s ease;
+  }
+  
+  .review-header h2 {
+    color: var(--warning);
+    font-size: 1.8rem;
+    margin-bottom: 10px;
+  }
+  
+  .review-header p {
+    color: var(--text-dim);
+    font-size: 1.05rem;
+  }
+  
+  .review-stats {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+  
+  .review-stat {
+    background: var(--black-3);
+    padding: 12px 20px;
+    border-radius: 10px;
+    border: 1px solid var(--maroon-dark);
+    min-width: 120px;
+  }
+  
+  .review-stat strong {
+    display: block;
+    color: var(--warning);
+    font-size: 1.8rem;
+    margin-bottom: 3px;
+  }
+  
+  .review-stat span {
+    color: var(--text-dim);
+    font-size: 0.85rem;
+  }
+  
+  .mistake-card {
+    background: var(--black-2);
+    border: 2px solid var(--danger);
+    border-radius: 16px;
+    padding: 25px;
+    margin-bottom: 20px;
+    animation: slideIn 1s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .mistake-card::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 5px; height: 100%;
+    background: linear-gradient(180deg, var(--danger), var(--warning));
+  }
+  
+  .mistake-number {
+    display: inline-block;
+    background: var(--danger);
+    color: white;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: bold;
+    margin-bottom: 12px;
+  }
+  
+  .mistake-question {
+    font-size: 1.15rem;
+    line-height: 1.7;
+    margin-bottom: 18px;
+    color: var(--text);
+    padding-right: 10px;
+  }
+  
+  .answer-block {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .answer-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 15px;
+    border-radius: 10px;
+    line-height: 1.6;
+  }
+  
+  .answer-row.wrong {
+    background: rgba(231,76,60,0.12);
+    border: 1px solid var(--danger);
+  }
+  
+  .answer-row.correct {
+    background: rgba(46,204,113,0.12);
+    border: 1px solid var(--success);
+  }
+  
+  .answer-icon {
+    font-size: 1.3rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  
+  .answer-content {
+    flex: 1;
+  }
+  
+  .answer-label {
+    font-size: 0.8rem;
+    font-weight: bold;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  
+  .answer-row.wrong .answer-label {
+    color: var(--danger);
+  }
+  
+  .answer-row.correct .answer-label {
+    color: var(--success);
+  }
+  
+  .answer-text {
+    color: var(--text);
+    font-size: 0.98rem;
+  }
+  
+  .no-mistakes {
+    text-align: center;
+    padding: 50px 20px;
+    background: var(--black-2);
+    border: 2px solid var(--success);
+    border-radius: 16px;
+    animation: slideIn 1s ease;
+  }
+  
+  .no-mistakes-icon {
+    font-size: 4rem;
+    margin-bottom: 15px;
+    display: block;
+  }
+  
+  .no-mistakes h3 {
+    color: var(--success);
+    font-size: 1.8rem;
+    margin-bottom: 10px;
+  }
+  
+  .no-mistakes p {
+    color: var(--text-dim);
+    font-size: 1.1rem;
+  }
+  
+  .review-actions {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin-top: 30px;
+    flex-wrap: wrap;
+  }
+  
   @media (max-width: 768px) {
     header h1 { font-size: 1.8rem; }
     .question-text { font-size: 1.1rem; }
@@ -576,6 +767,11 @@
     .score-circle { width: 150px; height: 150px; }
     .score-circle::before { width: 125px; height: 125px; }
     .score-value { font-size: 2rem; }
+    .mistake-card { padding: 18px; }
+    .mistake-question { font-size: 1rem; }
+    .review-header h2 { font-size: 1.4rem; }
+    .review-stat { min-width: 100px; padding: 10px 15px; }
+    .review-stat strong { font-size: 1.4rem; }
   }
   
   ::-webkit-scrollbar { width: 10px; }
@@ -674,6 +870,10 @@
           <span>إجابات صحيحة</span>
         </div>
         <div class="detail-box">
+          <strong id="wrongCount" style="color: var(--danger);">0</strong>
+          <span>إجابات خاطئة</span>
+        </div>
+        <div class="detail-box">
           <strong id="answeredCount">0</strong>
           <span>أسئلة تمت الإجابة عليها</span>
         </div>
@@ -691,7 +891,34 @@
     
     <div class="action-buttons">
       <button class="btn btn-primary" onclick="goHome()">🏠 العودة للرئيسية</button>
+      <button class="btn btn-review" id="reviewBtn" onclick="showReview()">🔍 مراجعة الأخطاء</button>
       <button class="btn btn-nav" onclick="restartQuiz()">🔄 إعادة الاختبار</button>
+    </div>
+  </div>
+
+  <!-- =================== شاشة مراجعة الأخطاء =================== -->
+  <div id="reviewScreen" class="review-screen">
+    <div class="review-header">
+      <h2>🔍 مراجعة الإجابات الخاطئة</h2>
+      <p id="reviewSubtitle">راجع أخطاءك لتتعلم منها وتحسن أدائك</p>
+      <div class="review-stats">
+        <div class="review-stat">
+          <strong id="totalMistakes">0</strong>
+          <span>إجمالي الأخطاء</span>
+        </div>
+        <div class="review-stat">
+          <strong id="unansweredCount">0</strong>
+          <span>أسئلة لم تُجب</span>
+        </div>
+      </div>
+    </div>
+    
+    <div id="mistakesContainer"></div>
+    
+    <div class="review-actions">
+      <button class="btn btn-primary" onclick="backToResults()">📊 العودة للنتائج</button>
+      <button class="btn btn-nav" onclick="restartQuiz()">🔄 إعادة الاختبار</button>
+      <button class="btn btn-nav" onclick="goHome()">🏠 الرئيسية</button>
     </div>
   </div>
 </div>
@@ -708,7 +935,7 @@
 </div>
 
 <script>
-// =================== بنك الأسئلة مع توزيع عشوائي للإجابات ===================
+// =================== بنك الأسئلة ===================
 
 const questions = {
   drilling: [
@@ -1005,10 +1232,12 @@ function finishQuiz(isExit = false) {
     }
   }
   
+  const wrong = answered - correct;
   const percentage = answered > 0 ? Math.round((correct / answered) * 100) : 0;
   
   state.results[section] = {
     correct,
+    wrong,
     answered,
     total,
     percentage,
@@ -1016,10 +1245,10 @@ function finishQuiz(isExit = false) {
   };
   localStorage.setItem('quizResults', JSON.stringify(state.results));
   
-  showResults(percentage, correct, answered, total, isExit);
+  showResults(percentage, correct, wrong, answered, total, isExit);
 }
 
-function showResults(percentage, correct, answered, total, isExit) {
+function showResults(percentage, correct, wrong, answered, total, isExit) {
   document.getElementById('quizScreen').classList.remove('active');
   document.getElementById('resultsScreen').classList.add('active');
   
@@ -1028,6 +1257,7 @@ function showResults(percentage, correct, answered, total, isExit) {
   
   document.getElementById('scoreValue').textContent = percentage + '%';
   document.getElementById('correctCount').textContent = correct;
+  document.getElementById('wrongCount').textContent = wrong;
   document.getElementById('answeredCount').textContent = answered;
   document.getElementById('totalQuestions').textContent = total;
   
@@ -1045,6 +1275,14 @@ function showResults(percentage, correct, answered, total, isExit) {
   
   document.getElementById('resultsTitle').textContent = title;
   document.getElementById('resultsMessage').textContent = message;
+  
+  // إخفاء/إظهار زر المراجعة
+  const reviewBtn = document.getElementById('reviewBtn');
+  if (wrong > 0 || answered < total) {
+    reviewBtn.classList.remove('hidden');
+  } else {
+    reviewBtn.classList.add('hidden');
+  }
   
   renderAllSectionsSummary();
 }
@@ -1090,6 +1328,7 @@ function renderAllSectionsSummary() {
 
 function goHome() {
   document.getElementById('resultsScreen').classList.remove('active');
+  document.getElementById('reviewScreen').classList.remove('active');
   document.getElementById('homeScreen').classList.remove('hidden');
   renderPreviousSummary();
 }
@@ -1132,6 +1371,138 @@ function renderPreviousSummary() {
 
 function restartQuiz() {
   startQuiz(state.currentSection);
+}
+
+// =================== وظيفة المراجعة ===================
+
+function showReview() {
+  const section = state.currentSection;
+  const total = questions[section].length;
+  const mistakes = [];
+  const unanswered = [];
+  
+  // جمع الأسئلة الخاطئة
+  for (let i = 0; i < total; i++) {
+    const q = questions[section][i];
+    const userAnswer = state.answers[i];
+    
+    if (userAnswer === undefined) {
+      unanswered.push({ index: i, question: q });
+    } else if (userAnswer !== q.a) {
+      mistakes.push({ 
+        index: i, 
+        question: q, 
+        userAnswer: userAnswer 
+      });
+    }
+  }
+  
+  document.getElementById('resultsScreen').classList.remove('active');
+  document.getElementById('reviewScreen').classList.add('active');
+  
+  // تحديث الإحصائيات
+  document.getElementById('totalMistakes').textContent = mistakes.length;
+  document.getElementById('unansweredCount').textContent = unanswered.length;
+  
+  const container = document.getElementById('mistakesContainer');
+  container.innerHTML = '';
+  
+  // إذا لم توجد أخطاء ولا أسئلة غير مجابة
+  if (mistakes.length === 0 && unanswered.length === 0) {
+    container.innerHTML = `
+      <div class="no-mistakes">
+        <span class="no-mistakes-icon">🎉</span>
+        <h3>ممتاز! لا توجد أخطاء</h3>
+        <p>أجبت على جميع الأسئلة بشكل صحيح. أحسنت!</p>
+      </div>
+    `;
+    return;
+  }
+  
+  // عرض الأسئلة غير المجابة أولاً
+  if (unanswered.length > 0) {
+    const sectionHeader = document.createElement('div');
+    sectionHeader.style.cssText = 'color: var(--warning); font-size: 1.3rem; margin: 20px 0 15px; padding: 10px; border-right: 4px solid var(--warning); background: rgba(243,156,18,0.08); border-radius: 8px; padding-right: 15px;';
+    sectionHeader.innerHTML = `⚠️ أسئلة لم تُجب عليها (${unanswered.length})`;
+    container.appendChild(sectionHeader);
+    
+    unanswered.forEach((item, idx) => {
+      container.appendChild(createMistakeCard(item, idx + 1, true));
+    });
+  }
+  
+  // عرض الإجابات الخاطئة
+  if (mistakes.length > 0) {
+    const sectionHeader = document.createElement('div');
+    sectionHeader.style.cssText = 'color: var(--danger); font-size: 1.3rem; margin: 20px 0 15px; padding: 10px; border-right: 4px solid var(--danger); background: rgba(231,76,60,0.08); border-radius: 8px; padding-right: 15px;';
+    sectionHeader.innerHTML = `❌ الإجابات الخاطئة (${mistakes.length})`;
+    container.appendChild(sectionHeader);
+    
+    mistakes.forEach((item, idx) => {
+      container.appendChild(createMistakeCard(item, idx + 1, false));
+    });
+  }
+  
+  // التمرير لأعلى
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function createMistakeCard(item, number, isUnanswered) {
+  const card = document.createElement('div');
+  card.className = 'mistake-card';
+  
+  const letters = ['A', 'B', 'C', 'D'];
+  const q = item.question;
+  const correctAnswer = q.o[q.a];
+  const correctLetter = letters[q.a];
+  
+  let userAnswerHtml = '';
+  if (isUnanswered) {
+    userAnswerHtml = `
+      <div class="answer-row wrong">
+        <span class="answer-icon">⚠️</span>
+        <div class="answer-content">
+          <div class="answer-label">إجابتك</div>
+          <div class="answer-text" style="font-style: italic;">لم تجب على هذا السؤال</div>
+        </div>
+      </div>
+    `;
+  } else {
+    const userLetter = letters[item.userAnswer];
+    const userText = q.o[item.userAnswer];
+    userAnswerHtml = `
+      <div class="answer-row wrong">
+        <span class="answer-icon">❌</span>
+        <div class="answer-content">
+          <div class="answer-label">إجابتك (${userLetter})</div>
+          <div class="answer-text">${userText}</div>
+        </div>
+      </div>
+    `;
+  }
+  
+  card.innerHTML = `
+    <span class="mistake-number">السؤال ${item.index + 1}</span>
+    <div class="mistake-question">${q.q}</div>
+    <div class="answer-block">
+      ${userAnswerHtml}
+      <div class="answer-row correct">
+        <span class="answer-icon">✅</span>
+        <div class="answer-content">
+          <div class="answer-label">الإجابة الصحيحة (${correctLetter})</div>
+          <div class="answer-text">${correctAnswer}</div>
+        </div>
+      </div>
+    </div>
+  `;
+  
+  return card;
+}
+
+function backToResults() {
+  document.getElementById('reviewScreen').classList.remove('active');
+  document.getElementById('resultsScreen').classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 document.addEventListener('DOMContentLoaded', () => {
